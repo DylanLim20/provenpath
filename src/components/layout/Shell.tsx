@@ -1,15 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Building2, Check, FileBadge, FlaskConical, LayoutDashboard, Library, Play, RotateCcw, Scale, Sparkles, UserRound, Users } from 'lucide-react'
+import { Building2, Check, Palette, FileBadge, FlaskConical, LayoutDashboard, Library, Play, RotateCcw, Scale, Sparkles, UserRound, Users } from 'lucide-react'
 import { Button, Dialog, buttonClass, cx } from '../ui'
 import { useToast } from '../ui/Toast'
 import { actions, useStore } from '../../store/store'
 import { aiStatus, type AiStatus } from '../../services/ai'
+import { THEMES, applyTheme, getTheme } from '../../theme'
 
 export const Logo = () => (
   <Link to="/" className="flex items-center gap-2 rounded-lg text-lg font-extrabold">
-    <span className="grid size-8 place-content-center rounded-lg bg-primary text-white"><Check size={18} strokeWidth={3} aria-hidden /></span>
+    <span className="grid size-8 place-content-center rounded-lg bg-primary text-on-primary"><Check size={18} strokeWidth={3} aria-hidden /></span>
     SkillProof
   </Link>
 )
@@ -34,6 +35,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const { demoMode, compare } = useStore()
   const [confirmReset, setConfirmReset] = useState(false)
   const [ai, setAi] = useState<AiStatus>({ live: false })
+  const [theme, setTheme] = useState(getTheme)
+  const nextTheme = THEMES[(THEMES.findIndex((t) => t.id === theme) + 1) % THEMES.length]
+  const switchTheme = () => { applyTheme(nextTheme.id); setTheme(nextTheme.id) }
   useEffect(() => { void aiStatus().then(setAi) }, [])
 
   const portal = pathname.startsWith('/employer') ? 'employer' : pathname.startsWith('/candidate') ? 'candidate' : null
@@ -46,16 +50,17 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}
-        className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+        className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
 
       <div className="no-print border-b border-line bg-lavender">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-xs">
           <p className="flex items-center gap-1.5 font-semibold text-primary-hover">
             <FlaskConical size={14} aria-hidden />
             {demoMode ? 'Demo walkthrough: sample data' : 'Hackathon prototype: synthetic data'}
-            <span className="font-normal text-[#42506a]">· {ai.live ? `Live AI: ${ai.provider}` : 'Demo scoring mode (no live AI)'}</span>
+            <span className="font-normal text-muted">· {ai.live ? `Live AI: ${ai.provider}` : 'Demo scoring mode (no live AI)'}</span>
           </p>
           <div className="flex gap-1">
+            <button onClick={switchTheme} aria-label={`Theme: ${THEMES.find((t) => t.id === theme)?.label}. Switch to ${nextTheme.label}`} className="flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-primary-hover hover:bg-surface"><Palette size={12} aria-hidden /> {THEMES.find((t) => t.id === theme)?.label}</button>
             <button onClick={startDemo} className="flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-primary-hover hover:bg-surface"><Play size={12} aria-hidden /> Start 90-second demo</button>
             <button onClick={() => setConfirmReset(true)} className="flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-primary-hover hover:bg-surface"><RotateCcw size={12} aria-hidden /> Reset demo</button>
           </div>
@@ -71,7 +76,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 <NavLink key={n.to} to={n.to} end={n.to === `/${portal}`}
                   className={({ isActive }) => cx('flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold whitespace-nowrap sm:gap-2 sm:px-3', isActive ? 'bg-lavender text-primary-hover' : 'text-muted hover:bg-canvas hover:text-ink')}>
                   <n.icon size={16} className="hidden sm:block" aria-hidden /> {n.label}
-                  {n.label === 'Compare' && compare.length > 0 && <span className="rounded-full bg-primary px-1.5 text-xs text-white">{compare.length}</span>}
+                  {n.label === 'Compare' && compare.length > 0 && <span className="rounded-full bg-primary px-1.5 text-xs text-on-primary">{compare.length}</span>}
                 </NavLink>
               ))}
             </nav>

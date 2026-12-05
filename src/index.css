@@ -12,10 +12,13 @@
   --color-line: #E5E7EB;
   --color-field: #8A94A6;
   --color-lavender: #F0EDFF;
+  --color-on-primary: #FFFFFF;
   --color-success: #15803D;
   --color-success-bg: #DCFCE7;
+  --color-success-ink: #126B33;
   --color-warning: #B45309;
   --color-warning-bg: #FEF3C7;
+  --color-warning-ink: #8A4107;
   --color-danger: #B91C1C;
   --color-danger-bg: #FEE2E2;
   --shadow-card: 0 1px 2px rgb(23 32 51 / 0.04), 0 4px 16px rgb(23 32 51 / 0.04);
@@ -27,6 +30,34 @@
   button:not(:disabled), [role="button"], summary, label:has(input:not(:disabled)) { cursor: pointer; }
   h1, h2, h3, h4 { letter-spacing: -0.015em; text-wrap: balance; }
 }
+
+/* Dark academia theme (colours from Aim 4 the Stars makeover mockup). Switched by the theme button. */
+html[data-theme="academia"] {
+  font-size: 17px;
+  color-scheme: dark;
+  --font-sans: "Cormorant Garamond Variable", Georgia, serif;
+  --color-primary: #B08D57;
+  --color-primary-hover: #D9B77A;
+  --color-on-primary: #1E1813;
+  --color-canvas: #1E1813;
+  --color-surface: #2A211A;
+  --color-ink: #E8DCC6;
+  --color-muted: #B9A88C;
+  --color-line: #4A3A2A;
+  --color-field: #6A5438;
+  --color-lavender: #17120E;
+  --color-success: #9CC48A;
+  --color-success-bg: #26301E;
+  --color-success-ink: #B5D9A4;
+  --color-warning: #D9A55A;
+  --color-warning-bg: #3A2A14;
+  --color-warning-ink: #E6BC7E;
+  --color-danger: #D98276;
+  --color-danger-bg: #3B1D1A;
+  --shadow-card: inset 0 0 0 4px #2A211A, inset 0 0 0 5px #3A2E22;
+}
+html[data-theme="academia"] h1, html[data-theme="academia"] h2 { font-style: italic; color: var(--color-primary-hover); letter-spacing: 0; }
+html[data-theme="academia"] .bg-danger { background: #6B2B2B; border: 1px solid #B08D57; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

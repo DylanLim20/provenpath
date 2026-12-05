@@ -13,7 +13,7 @@ function Flaggable({ id, name, flagged, onToggle, children }: Props & { id: stri
     <div className={cx('flex items-start justify-between gap-3 rounded-lg border p-2.5', on ? 'border-primary bg-lavender' : 'border-dashed border-line hover:border-primary')}>
       <div className="min-w-0 text-sm break-words">{children}</div>
       <button type="button" aria-pressed={on} aria-label={`${on ? 'Remove flag from' : 'Flag'} ${name}`} onClick={() => onToggle(id)}
-        className={cx('flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-xs font-semibold', on ? 'border-primary bg-primary text-white' : 'border-field bg-surface hover:border-primary')}>
+        className={cx('flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-xs font-semibold', on ? 'border-primary bg-primary text-on-primary' : 'border-field bg-surface hover:border-primary')}>
         <Flag size={12} aria-hidden /> {on ? 'Flagged' : 'Flag'}
       </button>
     </div>
@@ -62,14 +62,14 @@ export function SocWorkspace(props: Props) {
                 <button type="button" onClick={() => setInspected(true)} aria-expanded={inspected} className="mt-1 flex items-center gap-1 rounded text-xs font-semibold underline">
                   <MousePointerClick size={12} aria-hidden /> Inspect link destination
                 </button>
-                {inspected && <p className="mt-1 rounded bg-ink px-2 py-1 font-mono text-xs break-all text-white">Actually opens: {mail.linkTarget}</p>}
+                {inspected && <p className="mt-1 rounded bg-ink px-2 py-1 font-mono text-xs break-all text-canvas">Actually opens: {mail.linkTarget}</p>}
               </Flaggable>
               <Flaggable {...props} id="attachment" name="attachment"><span className="flex items-center gap-1.5"><Paperclip size={14} aria-hidden />{mail.attachment} · 14 KB</span></Flaggable>
               <Flaggable {...props} id="signoff" name="sign-off">Regards,<br />Payroll Team</Flaggable>
             </>
           ) : (
             <>
-              <pre tabIndex={0} aria-label="Raw email headers" className="overflow-x-auto rounded-xl bg-ink p-4 text-xs leading-6 text-white">{mail.headers.join('\n')}</pre>
+              <pre tabIndex={0} aria-label="Raw email headers" className="overflow-x-auto rounded-xl bg-ink p-4 text-xs leading-6 text-canvas">{mail.headers.join('\n')}</pre>
               <Flaggable {...props} id="auth" name="authentication results">Authentication results: <span className="font-mono">spf=fail · dkim=none · dmarc=fail</span></Flaggable>
               <p className="text-xs text-muted">Hint: SPF, DKIM and DMARC are checks that a sender is allowed to use a domain.</p>
             </>

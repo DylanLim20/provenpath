@@ -8,7 +8,7 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-hover shadow-sm',
+  primary: 'bg-primary text-on-primary hover:bg-primary-hover shadow-sm',
   secondary: 'bg-surface text-ink border border-field hover:border-primary hover:text-primary-hover',
   ghost: 'text-primary-hover hover:bg-lavender',
   danger: 'bg-danger text-white hover:opacity-90',
@@ -32,7 +32,7 @@ export const Card = ({ className, ...props }: HTMLAttributes<HTMLDivElement>) =>
 type Tone = 'neutral' | 'lavender' | 'success' | 'warning' | 'danger'
 const TONES: Record<Tone, string> = {
   neutral: 'bg-canvas text-muted border-line', lavender: 'bg-lavender text-primary-hover border-transparent',
-  success: 'bg-success-bg text-[#126b33] border-transparent', warning: 'bg-warning-bg text-[#8a4107] border-transparent',
+  success: 'bg-success-bg text-success-ink border-transparent', warning: 'bg-warning-bg text-warning-ink border-transparent',
   danger: 'bg-danger-bg text-danger border-transparent',
 }
 export const Badge = ({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) => (

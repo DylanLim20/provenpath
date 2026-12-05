@@ -104,11 +104,11 @@ export default function Passport({ shared }: { shared?: boolean }) {
         <div className="h-56" aria-hidden>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={history} margin={{ top: 20, left: -20 }}>
-              <CartesianGrid vertical={false} stroke="#E5E7EB" />
+              <CartesianGrid vertical={false} stroke="var(--color-line)" />
               <XAxis dataKey="name" fontSize={12} tickLine={false} />
               <YAxis domain={[0, 100]} fontSize={12} tickLine={false} axisLine={false} />
               <Tooltip formatter={(v) => [v, 'Score']} labelFormatter={(_, p) => p?.[0]?.payload.title ?? ''} />
-              <Bar dataKey="score" fill="#6D5BD0" radius={[6, 6, 0, 0]} maxBarSize={56} isAnimationActive={false}><LabelList dataKey="score" position="top" fontSize={12} /></Bar>
+              <Bar dataKey="score" fill="var(--color-primary)" radius={[6, 6, 0, 0]} maxBarSize={56} isAnimationActive={false}><LabelList dataKey="score" position="top" fontSize={12} /></Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>

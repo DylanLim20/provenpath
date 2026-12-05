@@ -8,7 +8,7 @@ import { actions, useStore } from '../../store/store'
 import { useBlind } from './blind'
 import { displayName, useCandidates } from './shared'
 
-const COLOURS = ['#6D5BD0', '#15803D', '#B45309']
+const COLOURS = ['var(--color-primary)', 'var(--color-success)', 'var(--color-warning)']
 const DASHES = ['0', '6 3', '2 3']
 
 export default function Compare() {
@@ -51,8 +51,8 @@ export default function Compare() {
             <div className="h-80" role="img" aria-label="Radar chart of required skill scores. The same values are in the table that follows.">
               <ResponsiveContainer width="100%" height="100%">
                 <RadarChart data={data} outerRadius="68%">
-                  <PolarGrid stroke="#E5E7EB" />
-                  <PolarAngleAxis dataKey="skill" tick={{ fontSize: 11, fill: '#172033' }} />
+                  <PolarGrid stroke="var(--color-line)" />
+                  <PolarAngleAxis dataKey="skill" tick={{ fontSize: 11, fill: 'var(--color-ink)' }} />
                   <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
                   {matches.map((m, i) => <Radar key={m.candidate.id} name={m.name} dataKey={m.name} stroke={COLOURS[i]} fill={COLOURS[i]} fillOpacity={0.08} strokeWidth={2.5} strokeDasharray={DASHES[i]} isAnimationActive={false} />)}
                   <Tooltip /><Legend />

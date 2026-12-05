@@ -69,7 +69,7 @@ export default function EmployerDashboard() {
                 const on = mustHave.includes(s.name)
                 return (
                   <button key={s.name} aria-pressed={on} onClick={() => setMustHave((x) => (on ? x.filter((y) => y !== s.name) : [...x, s.name]))}
-                    className={cx('rounded-full border px-3 py-1.5 text-sm font-semibold', on ? 'border-primary bg-primary text-white' : 'border-field bg-surface hover:border-primary')}>
+                    className={cx('rounded-full border px-3 py-1.5 text-sm font-semibold', on ? 'border-primary bg-primary text-on-primary' : 'border-field bg-surface hover:border-primary')}>
                     {on ? '✓ ' : '+ '}{s.name} ≥ {s.target}
                   </button>
                 )
