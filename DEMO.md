@@ -4,7 +4,7 @@
 
 | Time | Do | Say |
 |---|---|---|
-| 0:00 | Landing page | "Many Malaysian graduates and career switchers can do the work but have no job history to prove it. A certificate says you attended. SkillProof shows how you think." |
+| 0:00 | Landing page | "Many Malaysian graduates and career switchers can do the work but have no job history to prove it. A certificate says you attended. ProvenPath shows how you think." |
 | 0:10 | **Start 90-second demo** | "This is Aina, a sample candidate. The data is synthetic and labelled." |
 | 0:15 | **Start challenge** | "She is a SOC analyst. Finance reports a payroll email." |
 | 0:20 | Flag the sender address, **Inspect link destination**, flag it, open **Headers** | "She investigates real evidence. Nothing tells her which items matter." |

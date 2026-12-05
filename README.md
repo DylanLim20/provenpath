@@ -1,4 +1,4 @@
-# SkillProof
+# ProvenPath
 
 **Prove your skills, not just your qualifications.**
 A hackathon prototype for the Malaysia AI Hackathon 2026, Track 05: Education, Skills & Employment.

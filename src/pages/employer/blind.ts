@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const KEY = 'skillproof:blind'
+const KEY = 'provenpath:blind'
 /** "Hide names" preference, kept for the browser tab. */
 export function useBlind() {
   const [blind, setBlind] = useState(() => sessionStorage.getItem(KEY) === '1')

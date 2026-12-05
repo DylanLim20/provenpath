@@ -48,7 +48,7 @@ export default function EmployerDashboard() {
 
   return (
     <>
-      <PageHeader eyebrow="Employer portal" title="Discover candidates by demonstrated skill" intro="Pick a role, then read the evidence. SkillProof never rejects anyone: you make the decision.">
+      <PageHeader eyebrow="Employer portal" title="Discover candidates by demonstrated skill" intro="Pick a role, then read the evidence. ProvenPath never rejects anyone: you make the decision.">
         <Link to="/employer/compare" className={buttonClass('primary')}><Scale size={16} aria-hidden /> Compare selected ({state.compare.length}/3)</Link>
       </PageHeader>
 

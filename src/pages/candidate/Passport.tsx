@@ -47,7 +47,7 @@ export default function Passport({ shared }: { shared?: boolean }) {
     const url = URL.createObjectURL(new Blob([passportHtml(you, profile, new Date().toLocaleDateString('en-MY'))], { type: 'text/html' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = 'skillproof-passport.html'
+    a.download = 'provenpath-passport.html'
     a.click()
     URL.revokeObjectURL(url)
     toast('Passport file downloaded')

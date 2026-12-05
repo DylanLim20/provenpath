@@ -62,7 +62,7 @@ export default function Landing() {
 
       <section aria-labelledby="why">
         <h2 id="why" className="max-w-2xl text-3xl font-extrabold">A certificate says you attended. Evidence shows how you think.</h2>
-        <p className="mt-3 max-w-2xl text-muted">Many Malaysian students, graduates and career switchers can do the work but have no job history to show it. Small employers rarely have time to design practical tests. SkillProof gives both sides something concrete to discuss.</p>
+        <p className="mt-3 max-w-2xl text-muted">Many Malaysian students, graduates and career switchers can do the work but have no job history to show it. Small employers rarely have time to design practical tests. ProvenPath gives both sides something concrete to discuss.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {[
             [Target, 'Practical, not theoretical', 'Handle a realistic incident, bug, dataset or customer, and make the decisions yourself.'],

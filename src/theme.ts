@@ -5,7 +5,7 @@ export const THEMES = [
 ] as const
 export type ThemeId = (typeof THEMES)[number]['id']
 
-const KEY = 'skillproof-theme'
+const KEY = 'provenpath-theme'
 
 export function getTheme(): ThemeId {
   try {

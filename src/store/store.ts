@@ -20,7 +20,7 @@ export interface State {
   roadmapDone: string[]
 }
 
-const KEY = 'skillproof:v1'
+const KEY = 'provenpath:v1'
 export const emptyResponses: Responses = { evidenceIds: [], classificationId: '', severityId: '', actionIds: [], reasoning: '', report: '' }
 
 const fresh = (): State => ({ profile: null, attempts: [], drafts: {}, generated: [], shortlist: [], compare: [], demoMode: false, applications: seedApplications(), roadmap: null, roadmapDone: [] })

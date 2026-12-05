@@ -103,7 +103,7 @@ export function aiPlugin(env: Env): Plugin {
     }
   }
   return {
-    name: 'skillproof-ai',
+    name: 'provenpath-ai',
     configureServer: (server) => void server.middlewares.use(handler),
     configurePreviewServer: (server) => void server.middlewares.use(handler),
   }

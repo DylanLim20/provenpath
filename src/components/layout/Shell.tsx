@@ -11,7 +11,7 @@ import { THEMES, applyTheme, getTheme } from '../../theme'
 export const Logo = () => (
   <Link to="/" className="flex items-center gap-2 rounded-lg text-lg font-extrabold">
     <span className="grid size-8 place-content-center rounded-lg bg-primary text-on-primary"><Check size={18} strokeWidth={3} aria-hidden /></span>
-    SkillProof
+    ProvenPath
   </Link>
 )
 
@@ -111,7 +111,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </motion.main>
 
       <footer className="no-print border-t border-line px-4 py-6 text-center text-xs text-muted">
-        SkillProof is a hackathon prototype. Assessments are simulated and are not professional certifications. Hiring decisions remain with people.
+        ProvenPath is a hackathon prototype. Assessments are simulated and are not professional certifications. Hiring decisions remain with people.
       </footer>
 
       <Dialog open={confirmReset} title="Reset the demo?" onClose={() => setConfirmReset(false)}>
