@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { CHALLENGES } from '../data/challenges'
-import { DEMO_SOC_ANSWERS, sampleAttempt } from '../data/people'
-import type { Attempt, CandidateRecord, Challenge, Profile, Responses } from '../domain/types'
+import { DEMO_SOC_ANSWERS, sampleAttempt, seedApplications } from '../data/people'
+import type { Application, Attempt, CandidateRecord, Challenge, Message, Profile, Responses, Stage } from '../domain/types'
 
 export interface Draft { responses: Responses; step: number; savedAt: string }
 
@@ -13,18 +13,27 @@ export interface State {
   shortlist: string[]
   compare: string[]
   demoMode: boolean
+  applications: Application[]
+  /** Chosen career roadmap id. */
+  roadmap: string | null
+  /** Roadmap steps the candidate ticked by hand (learn and build steps). */
+  roadmapDone: string[]
 }
 
 const KEY = 'skillproof:v1'
 export const emptyResponses: Responses = { evidenceIds: [], classificationId: '', severityId: '', actionIds: [], reasoning: '', report: '' }
 
-const fresh = (): State => ({ profile: null, attempts: [], drafts: {}, generated: [], shortlist: [], compare: [], demoMode: false })
+const fresh = (): State => ({ profile: null, attempts: [], drafts: {}, generated: [], shortlist: [], compare: [], demoMode: false, applications: seedApplications(), roadmap: null, roadmapDone: [] })
 
 /** Preloaded, clearly labelled sample data for the presentation. */
 export const demoState = (): State => ({
   ...fresh(),
   demoMode: true,
-  profile: { name: 'Aina Demo', interests: ['Cybersecurity', 'Customer Support'], level: 'Beginner', goal: 'Internship' },
+  profile: { name: 'Aina Demo', interests: ['Cybersecurity', 'Customer Support'], level: 'Beginner', goal: 'Internship', study: { level: 'Diploma', field: 'Computer Science', gradMonth: '2027-06' } },
+  applications: [
+    { id: 'app-you', candidateId: 'you', candidateName: 'Aina Demo', roleId: 'soc-intern', appliedAt: new Date(Date.now() - 3 * 86_400_000).toISOString(), stage: 'new', messages: [] },
+    ...seedApplications(),
+  ],
   attempts: [
     sampleAttempt('you', 'cs-unhappy', '2026-11-12', {
       evidenceIds: ['deadline', 'label', 'caps'], classificationId: 'ours', severityId: 'high', actionIds: ['apol', 'offer'],
@@ -90,6 +99,25 @@ export const actions = {
   addChallenge: (c: Challenge) => setState((s) => ({ generated: [...s.generated, c] })),
   toggleShortlist: (id: string) =>
     setState((s) => ({ shortlist: s.shortlist.includes(id) ? s.shortlist.filter((x) => x !== id) : [...s.shortlist, id] })),
+  setRoadmap: (id: string | null) => setState(() => ({ roadmap: id })),
+  toggleStep: (id: string) =>
+    setState((s) => ({ roadmapDone: s.roadmapDone.includes(id) ? s.roadmapDone.filter((x) => x !== id) : [...s.roadmapDone, id] })),
+  apply: (roleId: string, candidateName: string) =>
+    setState((s) => s.applications.some((a) => a.candidateId === YOU_ID && a.roleId === roleId) ? {} : {
+      applications: [{ id: `app-${Date.now()}`, candidateId: YOU_ID, candidateName, roleId, appliedAt: new Date().toISOString(), stage: 'new', messages: [] }, ...s.applications],
+    }),
+  /** Moves an application and records the message sent to the applicant. */
+  move: (id: string, stage: Stage, message?: Omit<Message, 'sentAt'>) =>
+    setState((s) => ({
+      applications: s.applications.map((a) => a.id !== id ? a : {
+        ...a, stage, messages: message ? [...a.messages, { ...message, sentAt: new Date().toISOString() }] : a.messages,
+      }),
+    })),
+  invite: (candidateId: string, candidateName: string, roleId: string, text: string) =>
+    setState((s) => ({
+      applications: [{ id: `app-${Date.now()}`, candidateId, candidateName, roleId, appliedAt: new Date().toISOString(), stage: 'interview',
+        messages: [{ kind: 'interview', text, sentAt: new Date().toISOString() }] }, ...s.applications],
+    })),
   toggleCompare: (id: string) =>
     setState((s) => ({ compare: s.compare.includes(id) ? s.compare.filter((x) => x !== id) : s.compare.length < 3 ? [...s.compare, id] : s.compare })),
 }
@@ -105,5 +133,6 @@ export function youRecord(s: State): CandidateRecord | null {
     headline: 'This browser’s candidate profile',
     goal: s.profile?.goal ?? 'Internship',
     attempts: s.attempts,
+    study: s.profile?.study,
   }
 }

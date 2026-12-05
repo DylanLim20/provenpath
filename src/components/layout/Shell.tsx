@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Building2, Check, Palette, FileBadge, FlaskConical, LayoutDashboard, Library, Play, RotateCcw, Scale, Sparkles, UserRound, Users } from 'lucide-react'
+import { Building2, Check, Palette, FileBadge, FlaskConical, GraduationCap, Inbox, KanbanSquare, LayoutDashboard, Library, Map as MapIcon, Play, RotateCcw, Scale, Sparkles, UserRound, Users } from 'lucide-react'
 import { Button, Dialog, buttonClass, cx } from '../ui'
 import { useToast } from '../ui/Toast'
 import { actions, useStore } from '../../store/store'
@@ -19,10 +19,14 @@ const NAV = {
   candidate: [
     { to: '/candidate', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/candidate/challenges', label: 'Challenges', icon: Library },
+    { to: '/candidate/roadmap', label: 'Roadmap', icon: MapIcon },
     { to: '/candidate/passport', label: 'Skill passport', icon: FileBadge },
+    { to: '/candidate/applications', label: 'Applications', icon: Inbox },
   ],
   employer: [
     { to: '/employer', label: 'Candidates', icon: Users },
+    { to: '/employer/board', label: 'Hiring board', icon: KanbanSquare },
+    { to: '/employer/pipeline', label: 'Pipeline', icon: GraduationCap },
     { to: '/employer/compare', label: 'Compare', icon: Scale },
     { to: '/employer/generate', label: 'Create challenge', icon: Sparkles },
   ],

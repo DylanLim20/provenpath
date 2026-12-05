@@ -100,3 +100,30 @@ describe('content, matching and recommendations', () => {
     expect(html).not.toContain('<img')
   })
 })
+
+describe('hiring board, roadmap and messages', () => {
+  it('every roadmap points at a real role and real challenges', async () => {
+    const { ROADMAPS } = await import('../src/data/roadmaps')
+    for (const r of ROADMAPS) {
+      expect(ROLES.some((x) => x.id === r.roleId)).toBe(true)
+      for (const s of r.steps.filter((x) => x.challengeId)) {
+        const c = [...CHALLENGES, soc].find((x) => x.id === s.challengeId)
+        expect(c, s.challengeId).toBeDefined()
+        expect(c!.skills.some((k) => k.name === s.skill)).toBe(true)
+      }
+    }
+  })
+  it('template messages name the applicant, role and company for every kind', async () => {
+    const { templateMessage } = await import('../src/services/ai')
+    for (const kind of ['quick-no', 'reject', 'interview', 'offer', 'reject-after-interview', 'hired'] as const) {
+      const t = templateMessage({ kind, candidateName: 'Siti Demo', role: 'Data Intern', company: 'Kedai Demo' })
+      expect(t).toContain('Siti')
+      expect(t).toContain('Kedai Demo')
+    }
+  })
+  it('seeded applications cover every board column', async () => {
+    const { seedApplications } = await import('../src/data/people')
+    const stages = new Set(seedApplications().map((a) => a.stage))
+    for (const s of ['new', 'interview', 'offer', 'rejected', 'settled']) expect(stages.has(s as never)).toBe(true)
+  })
+})

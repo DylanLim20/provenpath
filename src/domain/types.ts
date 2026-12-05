@@ -107,11 +107,39 @@ export interface Attempt {
   sample?: boolean
 }
 
+export type StudyLevel = 'Diploma' | 'Degree' | 'Graduated' | 'Not studying'
+
+export interface Study {
+  level: StudyLevel
+  field: string
+  /** Expected (or actual) graduation month, YYYY-MM. */
+  gradMonth: string
+}
+
 export interface Profile {
   name: string
   interests: Category[]
   level: Difficulty
   goal: CareerGoal
+  study?: Study
+}
+
+/** Hiring board columns. "new" means the applicant has not been replied to yet. */
+export type Stage = 'new' | 'interview' | 'offer' | 'rejected' | 'settled'
+
+export type MessageKind = 'quick-no' | 'reject' | 'interview' | 'offer' | 'reject-after-interview' | 'hired'
+
+export interface Message { kind: MessageKind; text: string; sentAt: string }
+
+export interface Application {
+  id: string
+  /** Links to a candidate record when there is one (synthetic candidate or this browser's "you"). */
+  candidateId?: string
+  candidateName: string
+  roleId: string
+  appliedAt: string
+  stage: Stage
+  messages: Message[]
 }
 
 export interface RoleRequirement {
@@ -129,4 +157,5 @@ export interface CandidateRecord {
   goal: CareerGoal
   attempts: Attempt[]
   isYou?: boolean
+  study?: Study
 }

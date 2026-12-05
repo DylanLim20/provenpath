@@ -15,6 +15,10 @@ const Employer = lazy(() => import('./pages/employer/Dashboard'))
 const CandidateDetail = lazy(() => import('./pages/employer/CandidateDetail'))
 const Compare = lazy(() => import('./pages/employer/Compare'))
 const Generate = lazy(() => import('./pages/employer/Generate'))
+const HiringBoard = lazy(() => import('./pages/employer/HiringBoard'))
+const Pipeline = lazy(() => import('./pages/employer/Pipeline'))
+const Roadmap = lazy(() => import('./pages/candidate/Roadmap'))
+const Applications = lazy(() => import('./pages/candidate/Applications'))
 
 function ScrollAndFocus() {
   const { pathname } = useLocation()
@@ -45,11 +49,15 @@ export default function App() {
             <Route path="/candidate/challenge/:id" element={<Simulation />} />
             <Route path="/candidate/results/:id" element={<Results />} />
             <Route path="/candidate/passport" element={<Passport />} />
+            <Route path="/candidate/roadmap" element={<Roadmap />} />
+            <Route path="/candidate/applications" element={<Applications />} />
             <Route path="/passport/share" element={<Passport shared />} />
             <Route path="/employer" element={<Employer />} />
             <Route path="/employer/candidates/:id" element={<CandidateDetail />} />
             <Route path="/employer/compare" element={<Compare />} />
             <Route path="/employer/generate" element={<Generate />} />
+            <Route path="/employer/board" element={<HiringBoard />} />
+            <Route path="/employer/pipeline" element={<Pipeline />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

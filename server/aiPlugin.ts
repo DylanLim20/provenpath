@@ -28,6 +28,12 @@ Shape: {"title":"","summary":"","role":"","scenario":"","context":[""],"tasks":[
 "actions":[{"label":"","kind":"core|helpful|harmful","why":""}],"concepts":[{"label":"","keywords":[""]}]}
 Include 5-7 evidence items (some irrelevant), 3 classifications (one correct), 6 actions, 4 concepts.`
 
+const MESSAGE = `You write short, kind, professional messages from a Malaysian employer to a job applicant.
+"kind" says which message: quick-no (short polite rejection), reject (formal rejection), interview (interview invitation),
+offer (job offer), reject-after-interview, hired (welcome). Be warm and respectful, never cold or vague. Plain English, under 150 words.
+Use [placeholders] in square brackets for dates, times and salary. Include "note" only if it is given. Sign off with the company name. ${SAFETY}
+Shape: {"text":""}`
+
 async function callModel(env: Env, system: string, data: unknown): Promise<unknown> {
   const user = `DATA:\n${JSON.stringify(data)}`
   const gemini = env.AI_PROVIDER.toLowerCase() === 'gemini'
@@ -87,7 +93,7 @@ export function aiPlugin(env: Env): Plugin {
     // Requiring JSON forces a CORS preflight, so other websites cannot spend the key.
     if (!req.headers['content-type']?.startsWith('application/json')) return send(res, 415, { error: 'JSON only' })
     if (!cfg.live) return send(res, 503, { error: 'Live AI is not configured' })
-    const system = path === '/api/ai/evaluate' ? EVALUATE : path === '/api/ai/generate' ? GENERATE : null
+    const system = path === '/api/ai/evaluate' ? EVALUATE : path === '/api/ai/generate' ? GENERATE : path === '/api/ai/message' ? MESSAGE : null
     if (!system) return send(res, 404, { error: 'Not found' })
     try {
       send(res, 200, await callModel(env, system, JSON.parse(await readBody(req))))
