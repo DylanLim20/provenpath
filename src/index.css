@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-primary: #6D5BD0;
+  --color-primary-hover: #5948B8;
+  --color-canvas: #F8F9FC;
+  --color-surface: #FFFFFF;
+  --color-ink: #172033;
+  --color-muted: #55637A;
+  --color-line: #E5E7EB;
+  --color-field: #8A94A6;
+  --color-lavender: #F0EDFF;
+  --color-success: #15803D;
+  --color-success-bg: #DCFCE7;
+  --color-warning: #B45309;
+  --color-warning-bg: #FEF3C7;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #FEE2E2;
+  --shadow-card: 0 1px 2px rgb(23 32 51 / 0.04), 0 4px 16px rgb(23 32 51 / 0.04);
+}
+
+@layer base {
+  body { @apply bg-canvas text-ink font-sans antialiased; }
+  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  button:not(:disabled), [role="button"], summary, label:has(input:not(:disabled)) { cursor: pointer; }
+  h1, h2, h3, h4 { letter-spacing: -0.015em; text-wrap: balance; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .print-break-avoid { break-inside: avoid; }
+}

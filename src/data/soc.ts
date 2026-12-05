@@ -1,0 +1,112 @@
+import type { Challenge } from '../domain/types'
+
+/* All people, organisations, domains and addresses below are fictional.
+   Domains use the reserved .example suffix; IPs use documentation ranges. */
+
+export const SOC_EMAIL = {
+  fromName: 'Teratai Payroll Team',
+  fromAddress: 'payroll@teratai-1ogistics.example',
+  replyTo: 'hr.verify@mailbox-relay.example',
+  to: 'siti.k@teratai-logistics.example',
+  subject: 'URGENT: Verify your payroll details before 5:00 PM today',
+  date: 'Mon, 30 Nov 2026 10:14 (MYT)',
+  linkText: 'https://portal.teratai-logistics.example/payroll',
+  linkTarget: 'http://teratai-payroll.secure-check.example/login',
+  attachment: 'Payroll_Form.pdf.html',
+  headers: [
+    'Return-Path: <bounce@mailbox-relay.example>',
+    'Received: from mta7.mailbox-relay.example (203.0.113.47)',
+    'Authentication-Results: mx.teratai-logistics.example;',
+    '  spf=fail smtp.mailfrom=mailbox-relay.example;',
+    '  dkim=none; dmarc=fail header.from=teratai-1ogistics.example',
+    'From: "Teratai Payroll Team" <payroll@teratai-1ogistics.example>',
+    'Reply-To: <hr.verify@mailbox-relay.example>',
+    'X-Mailer: BulkSend 2.1',
+  ],
+}
+
+export const socChallenge: Challenge = {
+  id: 'soc-phishing',
+  title: 'Investigate a suspicious email',
+  category: 'Cybersecurity',
+  difficulty: 'Beginner',
+  minutes: 12,
+  summary: 'A finance executive reports a payroll email. Investigate it, decide what it is and contain the risk.',
+  role: 'Junior SOC Analyst',
+  scenario:
+    'You are the analyst on duty at Teratai Logistics, a fictional freight company in Shah Alam. Siti from Finance forwarded this email to the security inbox at 10:40.',
+  context: [
+    'Siti says: “I clicked the link and a sign-in page opened. I closed it. I don’t think I typed my password.”',
+    'The company’s real domain is teratai-logistics.example.',
+    'Payroll runs on the last working day of the month, which is today.',
+    'You can search mailboxes, block senders and domains, reset accounts and read proxy and sign-in logs.',
+  ],
+  tasks: [
+    'Flag the suspicious indicators in the email and headers',
+    'Classify the incident and set its severity',
+    'Choose your response actions',
+    'Explain your reasoning and write a short incident report',
+  ],
+  expectedOutcomes: [
+    'Recognises a credential-harvesting phishing attempt',
+    'Contains the threat for all recipients, not only the reporter',
+    'Verifies whether the account was affected',
+    'Communicates findings clearly',
+  ],
+  evidence: [
+    { id: 'domain', label: 'Sender address domain', detail: 'teratai-1ogistics.example', relevant: true, why: 'a lookalike domain that swaps the letter “l” for the digit “1”.' },
+    { id: 'replyto', label: 'Reply-To address', detail: 'hr.verify@mailbox-relay.example', relevant: true, why: 'replies go to an unrelated external domain.' },
+    { id: 'auth', label: 'Authentication results', detail: 'spf=fail, dkim=none, dmarc=fail', relevant: true, why: 'the message failed sender authentication.' },
+    { id: 'urgency', label: 'Deadline wording', detail: 'Verify before 5:00 PM today or salary will be held', relevant: true, why: 'pressure and threat of loss are used to rush the reader.' },
+    { id: 'link', label: 'Link destination', detail: 'Shows the company portal but opens teratai-payroll.secure-check.example', relevant: true, why: 'the visible link hides a different, unencrypted destination.' },
+    { id: 'attachment', label: 'Attachment file name', detail: 'Payroll_Form.pdf.html', relevant: true, why: 'a web page disguised as a PDF with a double extension.' },
+    { id: 'greeting', label: 'Greeting', detail: '“Dear Valued Staff”', relevant: true, why: 'a generic greeting is typical of bulk phishing.' },
+    { id: 'recipient', label: 'Recipient address', detail: 'siti.k@teratai-logistics.example', relevant: false, why: 'this is Siti’s correct work address.' },
+    { id: 'time', label: 'Time received', detail: 'Monday 10:14, office hours', relevant: false, why: 'arriving in office hours is normal.' },
+    { id: 'signoff', label: 'Sign-off', detail: '“Regards, Payroll Team”', relevant: false, why: 'a team sign-off alone proves nothing either way.' },
+  ],
+  classificationPrompt: 'How would you classify this incident?',
+  classifications: [
+    { id: 'phish', label: 'Credential-harvesting phishing', hint: 'Tries to capture sign-in details', credit: 1 },
+    { id: 'malware', label: 'Malware delivery', hint: 'Tries to install harmful software', credit: 0.4 },
+    { id: 'bec', label: 'Business email compromise', hint: 'Uses a real, taken-over account', credit: 0.3 },
+    { id: 'spam', label: 'Unwanted marketing spam', hint: 'Annoying but not an attack', credit: 0 },
+    { id: 'legit', label: 'Legitimate payroll notice', hint: 'No action needed', credit: 0 },
+  ],
+  severityPrompt: 'How severe is it right now?',
+  severities: [
+    { id: 'low', label: 'Low', hint: 'Log it and move on', credit: 0 },
+    { id: 'medium', label: 'Medium', hint: 'Handle within the day', credit: 0.5 },
+    { id: 'high', label: 'High', hint: 'Contain now', credit: 1 },
+    { id: 'critical', label: 'Critical', hint: 'Confirmed breach, major impact', credit: 0.5 },
+  ],
+  actionPrompt: 'Which actions will you take?',
+  actions: [
+    { id: 'search', label: 'Search all mailboxes and quarantine copies', kind: 'core', why: 'other staff may have received the same email.' },
+    { id: 'block', label: 'Block the sender domain and link destination', kind: 'core', why: 'it stops further delivery and visits.' },
+    { id: 'reset', label: 'Reset Siti’s password and end active sessions', kind: 'core', why: 'she reached the sign-in page, so assume possible exposure.' },
+    { id: 'logs', label: 'Check sign-in and proxy logs', kind: 'core', why: 'it confirms whether credentials were sent or used, and who else clicked.' },
+    { id: 'escalate', label: 'Escalate to a senior analyst with your findings', kind: 'core', why: 'possible credential exposure needs a second pair of eyes.' },
+    { id: 'notify', label: 'Warn staff without including the live link', kind: 'helpful', why: 'awareness reduces further clicks.' },
+    { id: 'visit', label: 'Open the link on your work laptop to confirm', kind: 'harmful', why: 'visiting a live malicious page can expose your own device.' },
+    { id: 'reply', label: 'Reply to the sender to ask if it is genuine', kind: 'harmful', why: 'it confirms to the attacker that the mailbox is active.' },
+    { id: 'forward', label: 'Forward the original email to all staff as a warning', kind: 'harmful', why: 'it spreads the live link and attachment.' },
+    { id: 'delete', label: 'Delete Siti’s copy and close the ticket', kind: 'harmful', why: 'it destroys evidence and leaves the risk open.' },
+  ],
+  reasoningPrompt: 'Why did you reach this decision? Refer to the evidence you saw.',
+  reportPrompt: 'Incident report for your senior analyst: what happened, why it matters and what happens next.',
+  concepts: [
+    { id: 'c-domain', label: 'Lookalike domain', patterns: ['look-?alike', 'domain', 'spoof', 'impersonat', '1ogistics'] },
+    { id: 'c-auth', label: 'Failed authentication', patterns: ['\\bspf\\b', '\\bdkim\\b', '\\bdmarc\\b', 'authentication'] },
+    { id: 'c-link', label: 'Misleading link or attachment', patterns: ['\\blink', '\\burl\\b', 'sign-?in page', 'attachment', '\\.html'] },
+    { id: 'c-urgency', label: 'Pressure tactics', patterns: ['urgen', 'pressur', 'deadline', 'rush'] },
+    { id: 'c-cred', label: 'Credential exposure', patterns: ['credential', 'password', 'account'] },
+    { id: 'c-scope', label: 'Wider impact', patterns: ['other (staff|user|mailbox|recipient|employee)', 'all mailbox', 'mailboxes', 'who else', 'logs?\\b'] },
+  ],
+  skills: [
+    { name: 'Threat identification', criteria: ['technical'] },
+    { name: 'Incident triage', criteria: ['decision', 'risk'] },
+    { name: 'Analytical reasoning', criteria: ['reasoning'] },
+    { name: 'Communication', criteria: ['communication'] },
+  ],
+}
