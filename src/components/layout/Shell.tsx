@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Building2, Check, Palette, FileBadge, FlaskConical, GraduationCap, Inbox, KanbanSquare, LayoutDashboard, Library, Map as MapIcon, Play, RotateCcw, Scale, Sparkles, UserRound, Users } from 'lucide-react'
@@ -6,7 +6,7 @@ import { Button, Dialog, buttonClass, cx } from '../ui'
 import { useToast } from '../ui/Toast'
 import { actions, useStore } from '../../store/store'
 import { aiStatus, type AiStatus } from '../../services/ai'
-import { THEMES, applyTheme, getTheme } from '../../theme'
+import { THEMES, applyTheme, getTheme, type ThemeId } from '../../theme'
 
 export const Logo = () => (
   <Link to="/" className="flex items-center gap-2 rounded-lg text-lg font-extrabold">
@@ -32,6 +32,48 @@ const NAV = {
   ],
 }
 
+/** Theme button that opens a small menu of themes, each with a colour dot. */
+function ThemeMenu() {
+  const [theme, setTheme] = useState(getTheme)
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const current = THEMES.find((t) => t.id === theme) ?? THEMES[0]
+
+  useEffect(() => {
+    if (!open) return
+    box.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus()
+    const outside = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
+  }, [open])
+
+  const pick = (id: ThemeId) => { applyTheme(id); setTheme(id); setOpen(false) }
+
+  return (
+    <div ref={box} className="relative">
+      <button onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label={`Theme: ${current.label}`}
+        className="flex items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-primary-hover hover:bg-surface">
+        <Palette size={12} aria-hidden /> Theme
+        <span className="size-2.5 rounded-full" style={{ background: current.swatch }} aria-hidden />
+      </button>
+      {open && (
+        <div role="menu" aria-label="Choose a theme" className="absolute top-full right-0 z-50 mt-1 min-w-44 rounded-lg border border-line bg-surface p-1 shadow-card">
+          {THEMES.map((t) => (
+            <button key={t.id} role="menuitemradio" aria-checked={t.id === theme} onClick={() => pick(t.id)}
+              className={cx('flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-semibold text-ink hover:bg-canvas', t.id === theme && 'bg-canvas')}>
+              <span className="size-3.5 shrink-0 rounded-full border border-line" style={{ background: t.swatch }} aria-hidden />
+              <span className="flex-1">{t.label}</span>
+              {t.id === theme && <Check size={14} className="text-primary" aria-hidden />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -39,9 +81,6 @@ export function Shell({ children }: { children: ReactNode }) {
   const { demoMode, compare } = useStore()
   const [confirmReset, setConfirmReset] = useState(false)
   const [ai, setAi] = useState<AiStatus>({ live: false })
-  const [theme, setTheme] = useState(getTheme)
-  const nextTheme = THEMES[(THEMES.findIndex((t) => t.id === theme) + 1) % THEMES.length]
-  const switchTheme = () => { applyTheme(nextTheme.id); setTheme(nextTheme.id) }
   useEffect(() => { void aiStatus().then(setAi) }, [])
 
   const portal = pathname.startsWith('/employer') ? 'employer' : pathname.startsWith('/candidate') ? 'candidate' : null
@@ -64,7 +103,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="font-normal text-muted">· {ai.live ? `Live AI: ${ai.provider}` : 'Demo scoring mode (no live AI)'}</span>
           </p>
           <div className="flex gap-1">
-            <button onClick={switchTheme} aria-label={`Theme: ${THEMES.find((t) => t.id === theme)?.label}. Switch to ${nextTheme.label}`} className="flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-primary-hover hover:bg-surface"><Palette size={12} aria-hidden /> {THEMES.find((t) => t.id === theme)?.label}</button>
+            <ThemeMenu />
             <button onClick={startDemo} className="flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-primary-hover hover:bg-surface"><Play size={12} aria-hidden /> Start 90-second demo</button>
             <button onClick={() => setConfirmReset(true)} className="flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-primary-hover hover:bg-surface"><RotateCcw size={12} aria-hidden /> Reset demo</button>
           </div>

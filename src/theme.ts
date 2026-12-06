@@ -1,7 +1,9 @@
-/* Theme switch: sets data-theme on <html> and remembers the choice in this browser. */
+/* Theme menu: sets data-theme on <html> and remembers the choice in this browser.
+   Professional (the default) uses no data-theme attribute. */
 export const THEMES = [
-  { id: 'default', label: 'Default' },
-  { id: 'academia', label: 'Dark academia' },
+  { id: 'default', label: 'Professional', swatch: '#315A7D' },
+  { id: 'bright', label: 'Bright', swatch: '#6D5BD0' },
+  { id: 'academia', label: 'Dark academia', swatch: '#B08D57' },
 ] as const
 export type ThemeId = (typeof THEMES)[number]['id']
 
