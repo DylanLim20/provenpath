@@ -8,12 +8,13 @@ import type { Application, MessageKind, Stage } from '../../domain/types'
 import { draftMessage, templateMessage } from '../../services/ai'
 import { actions, useStore } from '../../store/store'
 
-const COLUMNS: { id: Stage; label: string; dot: string }[] = [
-  { id: 'new', label: 'Not replied', dot: 'bg-muted' },
-  { id: 'interview', label: 'Interview', dot: 'bg-primary' },
-  { id: 'offer', label: 'Offer', dot: 'bg-success' },
-  { id: 'rejected', label: 'Rejected', dot: 'bg-danger' },
-  { id: 'settled', label: 'Settled', dot: 'bg-muted' },
+/** Each column has its own colour: a strip on top and a light tint behind the cards. */
+const COLUMNS: { id: Stage; label: string; dot: string; tint: string }[] = [
+  { id: 'new', label: 'Not replied', dot: 'bg-warning', tint: 'border-t-warning bg-warning-bg/50' },
+  { id: 'interview', label: 'Interview', dot: 'bg-primary', tint: 'border-t-primary bg-lavender' },
+  { id: 'offer', label: 'Offer', dot: 'bg-success', tint: 'border-t-success bg-success-bg/60' },
+  { id: 'rejected', label: 'Rejected', dot: 'bg-danger', tint: 'border-t-danger bg-danger-bg/50' },
+  { id: 'settled', label: 'Settled', dot: 'bg-muted', tint: 'border-t-muted bg-muted/8' },
 ]
 const LABEL = Object.fromEntries(COLUMNS.map((c) => [c.id, c.label])) as Record<Stage, string>
 
@@ -119,8 +120,8 @@ export default function HiringBoard() {
             const items = applications.filter((a) => a.stage === col.id)
             return (
               <section key={col.id} aria-label={col.label} {...zone(col.id)}
-                className={cx('min-h-40 rounded-2xl border bg-canvas p-4 transition-colors',
-                  over === col.id ? 'border-primary bg-lavender' : canDrop(col.id) ? 'border-dashed border-primary' : 'border-line')}>
+                className={cx('min-h-40 rounded-2xl border border-t-4 p-4 transition-colors', col.tint,
+                  over === col.id ? 'border-primary' : canDrop(col.id) ? 'border-dashed border-primary' : 'border-x-line border-b-line')}>
                 <h2 className="mb-3 flex items-center gap-2 font-bold">
                   <span className={cx('size-2.5 rounded-full', col.dot)} aria-hidden /> {col.label}
                   <span className="ml-auto text-sm font-normal text-muted">{items.length}</span>
@@ -143,7 +144,6 @@ export default function HiringBoard() {
                             {a.stage === 'new'
                               ? <Badge tone={wait >= 7 ? 'danger' : wait >= 3 ? 'warning' : 'neutral'}><Clock size={12} aria-hidden /> {wait} days</Badge>
                               : last && <Badge>{date(last.sentAt)}</Badge>}
-                            {a.candidateId === 'you' && <Badge tone="lavender">You</Badge>}
                           </span>
                         </button>
                       </li>
@@ -169,7 +169,7 @@ export default function HiringBoard() {
           <div className="space-y-4">
             <p className="text-sm text-muted">{role(picked.roleId).title} · {LABEL[picked.stage]}</p>
             {picked.candidateId && (
-              <Link className="text-sm font-semibold text-primary-hover underline" to={`/employer/candidates/${picked.candidateId}?role=${picked.roleId}`}>View evidence</Link>
+              <Link className="text-sm font-semibold text-primary-hover underline" to={`/employer/candidates/${picked.candidateId}?role=${picked.roleId}`}>Check profile</Link>
             )}
             {MOVES[picked.stage].length > 0 && (
               <div className="grid gap-2">

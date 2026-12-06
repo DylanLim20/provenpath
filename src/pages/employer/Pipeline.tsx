@@ -65,7 +65,6 @@ export default function Pipeline() {
               <Card key={c.id} className="p-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="font-bold">{c.name}</h2>
-                  {c.isYou && <Badge tone="lavender">You</Badge>}
                   <span className="ml-auto">
                     <Badge tone={left > 0 ? 'lavender' : 'neutral'}>
                       <GraduationCap size={12} aria-hidden /> {left > 0 ? `${left} months left` : 'Graduated'}

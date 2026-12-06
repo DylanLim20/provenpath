@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, EyeOff, Minus, Scale } from 'lucide-react'
-import { Badge, Button, Card, EmptyState, PageHeader, buttonClass, cx, inputClass } from '../../components/ui'
+import { Bookmark, BookmarkCheck, CheckCircle2, CircleDashed, EyeOff, Loader2, Minus, Scale, Sparkles } from 'lucide-react'
+import { Badge, Button, Card, Dialog, EmptyState, PageHeader, buttonClass, cx, inputClass } from '../../components/ui'
 import { useToast } from '../../components/ui/Toast'
 import { ROLES } from '../../data/people'
 import { matchRole, type Match } from '../../domain/insights'
+import { draftMessage } from '../../services/ai'
 import { actions, useStore } from '../../store/store'
 import { useBlind } from './blind'
 import { displayName, useCandidates } from './shared'
@@ -37,6 +38,19 @@ export default function EmployerDashboard() {
   const [shortOnly, setShortOnly] = useState(false)
   const [sort, setSort] = useState<'evidence' | 'name'>('evidence')
   const role = ROLES.find((r) => r.id === roleId)!
+  const [invite, setInvite] = useState<{ id: string; name: string; text: string; mode: 'live' | 'demo' | null; busy: boolean } | null>(null)
+  const draftInvite = async (id: string, name: string) => {
+    setInvite({ id, name, text: '', mode: null, busy: true })
+    const out = await draftMessage({ kind: 'interview', candidateName: name, role: role.title, company: role.company })
+    setInvite({ id, name, text: out.text, mode: out.mode, busy: false })
+    if (out.notice) toast(out.notice)
+  }
+  const sendInvite = () => {
+    if (!invite) return
+    actions.invite(invite.id, invite.name, role.id, invite.text.trim())
+    toast(`Interview invite sent to ${invite.name}`)
+    setInvite(null)
+  }
 
   const matches = candidates
     .map((c) => matchRole(c, role))
@@ -115,7 +129,10 @@ export default function EmployerDashboard() {
                 <p className="mb-3 text-sm font-semibold">{m.met} of {m.rows.length} required skills meet target · {m.covered} have evidence</p>
                 <SkillRows match={m} />
                 <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                  <Link to={`/employer/candidates/${c.id}?role=${role.id}`} className={buttonClass('primary', 'sm')}>View evidence</Link>
+                  <Link to={`/employer/candidates/${c.id}?role=${role.id}`} className={buttonClass('secondary', 'sm')}>Check profile</Link>
+                  {state.applications.some((a) => a.candidateId === c.id && a.roleId === role.id)
+                    ? <Link to="/employer/board" className={buttonClass('ghost', 'sm')}>On hiring board</Link>
+                    : <Button size="sm" onClick={() => void draftInvite(c.id, c.name)}>Invite to interview</Button>}
                   <Button size="sm" variant="secondary" aria-pressed={short} onClick={() => { actions.toggleShortlist(c.id); toast(short ? `${name} removed from shortlist` : `${name} shortlisted`) }}>
                     {short ? <BookmarkCheck size={14} aria-hidden /> : <Bookmark size={14} aria-hidden />} {short ? 'Shortlisted' : 'Shortlist'}
                   </Button>
@@ -129,6 +146,27 @@ export default function EmployerDashboard() {
           )
         })}
       </ul>
+
+      <Dialog open={!!invite} title={invite ? `Invite to interview: ${invite.name}` : ''} onClose={() => setInvite(null)}>
+        {invite && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              {invite.busy ? <Badge tone="lavender"><Loader2 size={12} className="animate-spin" aria-hidden /> Writing</Badge>
+                : <Badge tone="lavender"><Sparkles size={12} aria-hidden /> {invite.mode === 'live' ? 'AI draft' : 'Template'}</Badge>}
+              <Button size="sm" variant="ghost" className="ml-auto" disabled={invite.busy} onClick={() => void draftInvite(invite.id, invite.name)}>Rewrite</Button>
+            </div>
+            <label className="block text-sm font-semibold">
+              <span className="sr-only">Message</span>
+              <textarea className={`${inputClass} min-h-64 font-normal`} value={invite.text} disabled={invite.busy}
+                onChange={(e) => setInvite({ ...invite, text: e.target.value })} />
+            </label>
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setInvite(null)}>Cancel</Button>
+              <Button disabled={invite.busy || invite.text.trim().length < 10} onClick={sendInvite}>Send</Button>
+            </div>
+          </div>
+        )}
+      </Dialog>
     </>
   )
 }
